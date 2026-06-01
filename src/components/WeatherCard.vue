@@ -1,47 +1,61 @@
 <script setup>
-import {onMounted} from 'vue'
-import {useWeatherStore} from '../stores/weatherStore'
-import {obtenerClima, interpretaCodigo} from '../services/weatherService'
+import { onMounted, watch } from 'vue' 
+import { useWeatherStore } from '../stores/weatherStore'
+import { obtenerClima, interpretaCodigo } from '../services/weatherService'
 
 const store = useWeatherStore();
-async function cargarClima(){
-  store.cargando = true;
-  store.limpiarError();
-  try{
-    const datos = await obtenerClima(store.latitud, store.longitud)
-    store.setClima(datos.temperatura, datos.viento)
-    store.codigoClima = datos.codigoClima
-  }catch{
-    store.error = "No se puede conectar con la API del clima"
-  }finally{
-    store.cargando = false;
-  }
+
+async function cargarClima() {
+    store.cargando = true;
+    store.limpiarError()
+    try {
+        const datos = await obtenerClima(store.latitud, store.longitud)
+        store.setClima(datos.temperatura, datos.viento)
+        store.codigoClima = datos.codigoClima
+    } catch {
+        store.error = "No se puede conectar"
+    } finally {
+        store.cargando = false
+    }
 }
+
+watch(() => store.latitud, () => {
+    cargarClima()
+})
 
 onMounted(cargarClima)
 </script>
 
-<template>
-  <div class="card">
-    <header>
-      <h2>{{ store.ciudad }}</h2>
-      <span class="badge">{{ (store.descripcionClima) }}</span>
-    </header>
-    <div v-if ="store.cargando" class="estado">
-      Obteniendo clima...
-    </div>
-    <div v-else-if = "store.error" class="estado error">
-      {{ store.error }}
-    </div>
-    <div v-else class="datos">
-      <p class = "temp">{{ store.temperatura }}</p>
-      <p class = "viento"> {{ store.viento }} </p>
-    </div>
-    <button @click="cargarClima" :disabled="store.cargando">
-      {{ store.cargando? 'Actualizando...' : 'Actualizar...' }}
 
-    </button>
-  </div>
+<template>
+    <div class="card">
+        <header>
+            <h2>
+                {{ store.ciudad }}
+            </h2>
+            <span class="badge">
+            {{ store.descripcionClima }}
+            {{ store.codigoClima != null ? interpretaCodigo(store.codigoClima).emoji : '' }}
+            </span>
+        </header>
+        <div v-if="store.cargando" class="estado">
+            Obteniendo clima...
+        </div>
+        <div v-else-if="store.error" class="estado error">
+            {{ store.error }}
+        </div>
+        <div v-else class="datos">
+            <p class="temp">
+                {{ store.temperatura }}
+            </p>
+            <p class="viento">
+                {{ store.viento }}
+            </p>
+            <button @click="cargarClima" :disabled="store.cargando">
+                {{ store.cargando ? "Actualizando.." : "Actualizar.." }}
+            </button>
+        </div>
+    </div>
 </template>
 
 <style scoped>
