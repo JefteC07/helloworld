@@ -1,31 +1,41 @@
 <script setup>
-import { onMounted, watch } from 'vue' 
+import { watch, onMounted, onUnmounted } from 'vue' 
 import { useWeatherStore } from '../stores/weatherStore'
-import { obtenerClima, interpretaCodigo } from '../services/weatherService'
+import { obtenerClima } from '../services/weatherService'
 
 const store = useWeatherStore();
+let timer = null;
 
 async function cargarClima() {
     store.cargando = true;
     store.limpiarError()
     try {
         const datos = await obtenerClima(store.latitud, store.longitud)
-        store.setClima(datos.temperatura, datos.viento)
-        store.codigoClima = datos.codigoClima
+        store.setClima(datos.temperatura, datos.viento, datos.codigoClima)
     } catch {
-        store.error = "No se puede conectar"
+        store.error = "No se puede obtener el clima. Verifica tu conexión."
     } finally {
         store.cargando = false
     }
 }
 
-watch(() => store.latitud, () => {
-    cargarClima()
+/*Watch: recarrgar cuando el usuario cambia de ciudad
+Solo se ejecutará cuand latitud o longitud cambian */
+watch(
+    [()=> store.latitud, ()=> store.longitud],
+    ()=>cargarClima()
+)
+
+onMounted(async()=>{
+    await cargarClima()
+    timer = setInterval(cargarClima, 5*60*1000) // cada 5 minutos
 })
 
-onMounted(cargarClima)
-</script>
+onUnmounted(()=>{
+    clearInterval(timer) //Limpiar el timer
+})
 
+</script>
 
 <template>
     <div class="card">

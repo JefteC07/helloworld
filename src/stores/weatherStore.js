@@ -35,7 +35,7 @@ export const useWeatherStore = defineStore('weather',()=>{
         return 'Fresco'
     })
 
-    //Regresa el icono segun el codigo de clima openmeteo
+    //Funcion computada: Regresa el icono segun el codigo de clima openmeteo
     const iconoClima = computed(()=>{
         tieneClima.value ? interpretaCodigo(clima.codigoClima).emoji : '🌐'
     })
@@ -43,6 +43,7 @@ export const useWeatherStore = defineStore('weather',()=>{
     //Funcion computada: Tiempo desde la ultima actualizacion
     const tiempoActualizacion = computed(()=>{
         if(!clima.ultimaActualizacion) return 'Nunca'
+        
         const minutos = Math.floor((Date.now()-clima.ultimaActualizacion)/60000)
         if(minutos < 1) return 'Menos de un minuto'
         if(minutos < 60) return `Hace ${minutos} min.`
@@ -70,7 +71,7 @@ export const useWeatherStore = defineStore('weather',()=>{
 
     return{
         ciudad, latitud, longitud, 
-        temperatura, viento, cargando, error, 
+        clima, historial, cargando, error, 
         tieneClima, descripcionClima, iconoClima, tiempoActualizacion,
         setCiudad, setClima, limpiarError
     }
